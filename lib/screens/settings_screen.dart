@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../utils/colors.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -164,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 24),
 
-          // Location Settings
+        /*  // Location Settings
           const Text(
             'Location Settings',
             style: TextStyle(
@@ -172,9 +173,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 16),*/
 
-          Card(
+         /* Card(
             child: SwitchListTile(
               title: const Text('Background Tracking'),
               subtitle: const Text('Track location when app is closed'),
@@ -185,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _saveBool('background_tracking', value);
               },
             ),
-          ),
+          ),*/
 
           const SizedBox(height: 32),
 
@@ -205,22 +206,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const ListTile(
                   leading: Icon(Icons.info_outline),
                   title: Text('Version'),
-                  subtitle: Text('1.1.0 (Supabase)'),
+                  subtitle: Text('1.1.0'),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Privacy Policy'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {},
+                  onTap: () async {
+                    final Uri url = Uri.parse('https://roadvigil.ai.studio/privacy-policy');
+                    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Could not open Privacy Policy')),
+                        );
+                      }
+                    }
+                  },
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.description_outlined),
+                  leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Terms of Service'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {},
+                  onTap: () async {
+                    final Uri url = Uri.parse('https://roadvigil.ai.studio/terms-of-service');
+                    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Could not open Term of service')),
+                        );
+                      }
+                    }
+                  },
                 ),
+
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Contact Support'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final Uri url = Uri.parse('https://roadvigil.ai.studio/contact');
+                    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Could not open Contact support')),
+                        );
+                      }
+                    }
+                  },
+                ),
+
               ],
             ),
           ),

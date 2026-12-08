@@ -3,6 +3,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:location/location.dart' as loc;
+
 class LocationService {
   static final LocationService _instance = LocationService._internal();
   factory LocationService() => _instance;
@@ -16,9 +21,14 @@ class LocationService {
     return _positionController!.stream;
   }
 
-  // Check if location services are enabled
+  // Check if location services are enabled, and show one-tap popup if off
   Future<bool> isLocationServiceEnabled() async {
-    return await Geolocator.isLocationServiceEnabled();
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      final loc.Location location = loc.Location();
+      serviceEnabled = await location.requestService();
+    }
+    return serviceEnabled;
   }
 
   // Check location permissions
@@ -30,7 +40,7 @@ class LocationService {
 
   // Request location permissions
   Future<bool> requestPermission() async {
-    // First check if service is enabled
+    // First check (and prompt to turn on) device location service
     bool serviceEnabled = await isLocationServiceEnabled();
     if (!serviceEnabled) {
       return false;
@@ -48,16 +58,8 @@ class LocationService {
 
     if (permission == LocationPermission.deniedForever) {
       // Open app settings
-      await openAppSettings();
+      await Geolocator.openAppSettings();
       return false;
-    }
-
-    // Request background location for Android
-    if (permission == LocationPermission.whileInUse) {
-      var status = await Permission.locationAlways.request();
-      if (!status.isGranted) {
-        // It's okay, we can still work with whileInUse
-      }
     }
 
     return true;
@@ -117,7 +119,7 @@ class LocationService {
     _positionSubscription = Geolocator.getPositionStream(
       locationSettings: locationSettings,
     ).listen(
-      (Position position) {
+          (Position position) {
         _positionController?.add(position);
       },
       onError: (error) {
@@ -134,11 +136,11 @@ class LocationService {
 
   // Calculate distance between two points in meters
   double calculateDistance(
-    double startLat,
-    double startLng,
-    double endLat,
-    double endLng,
-  ) {
+      double startLat,
+      double startLng,
+      double endLat,
+      double endLng,
+      ) {
     return Geolocator.distanceBetween(
       startLat,
       startLng,
