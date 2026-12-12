@@ -71,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen>
               Text(
                 'Restriction detected, driver protected',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 14,
                   color: Colors.white70,
                   letterSpacing: 1.2,
                 ),
